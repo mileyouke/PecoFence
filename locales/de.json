@@ -1215,5 +1215,11 @@
   "文件对话框意外关闭了，请再试一次。": "Der Dateidialog wurde unerwartet geschlossen. Bitte noch einmal versuchen.",
   "无法打开属性。": "Die Eigenschaften konnten nicht geöffnet werden.",
   "早先的版本把一份布局存在了临时文件夹里：{0} 个栅栏，最后保存于 {1}。\n{2}\n要接着用吗？原来的文件夹保持原样。": "Eine frühere Version hat ein Layout im temporären Ordner abgelegt. Bereiche: {0}. Zuletzt gespeichert: {1}.\n{2}\nHier weiterverwenden? Der ursprüngliche Ordner bleibt unverändert.",
-  "文件操作没有完成，请检查文件。": "Der Dateivorgang wurde nicht abgeschlossen. Bitte die Dateien prüfen."
+  "文件操作没有完成，请检查文件。": "Der Dateivorgang wurde nicht abgeschlossen. Bitte die Dateien prüfen.",
+  "贴一张图钉照片…": "Foto auf dem Desktop anpinnen…",
+  "向左转一点": "Etwas nach links neigen",
+  "向右转一点": "Etwas nach rechts neigen",
+  "摆正": "Gerade richten",
+  "打开原图": "Original öffnen",
+  "取下这张照片": "Dieses Foto abnehmen"
 }

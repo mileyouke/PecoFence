@@ -558,6 +558,11 @@ impl AppState {
         self.store.primary_path()
     }
 
+    /// The configuration folder (pinned photos copy their image into it).
+    pub fn config_dir(&self) -> PathBuf {
+        self.store.dir().to_path_buf()
+    }
+
     /// While this file exists, item menus leave out Windows' part (`feedback.rs`).
     pub fn windows_menu_marker(&self) -> PathBuf {
         self.store.dir().join("windows-menu-off.marker")

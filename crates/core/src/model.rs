@@ -87,6 +87,47 @@ pub struct Config {
     /// PecoFence does not run, or the file moves to another PC (see [`crate::vdesk`]).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub virtual_desktops: Vec<crate::vdesk::DesktopRef>,
+    /// 桌面图钉照片: photos pinned to the desktop, independent of fences and themes.
+    /// Older versions ignore the field, so rolling back keeps fences and drops only pins.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pinned_photos: Vec<PinnedPhoto>,
+}
+
+/// One 桌面图钉照片: a photo shown as white-bordered paper pinned at an angle.
+/// Static image, cached once; no animation. Position is in DIPs from the work-area origin.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct PinnedPhoto {
+    pub id: Uuid,
+    /// Image file the user picked (copied into the config folder on add).
+    pub path: std::path::PathBuf,
+    pub x: f32,
+    pub y: f32,
+    /// Paper width in DIPs; height follows the image aspect plus the white border.
+    pub width: f32,
+    /// Tilt in degrees, clamped to -30..=30 when edited.
+    #[serde(default)]
+    pub rotation: f32,
+}
+
+impl PinnedPhoto {
+    pub const WIDTH_MIN: f32 = 80.0;
+    pub const WIDTH_MAX: f32 = 800.0;
+    pub fn new(path: std::path::PathBuf, x: f32, y: f32) -> Self {
+        Self {
+            id: Uuid::new_v4(),
+            path,
+            x,
+            y,
+            width: 260.0,
+            rotation: -4.0,
+        }
+    }
+    pub fn clamp(&mut self) {
+        self.width = self.width.clamp(Self::WIDTH_MIN, Self::WIDTH_MAX);
+        self.rotation = self.rotation.clamp(-30.0, 30.0);
+    }
 }
 
 impl Default for Config {
@@ -106,6 +147,7 @@ impl Default for Config {
             plugins: Default::default(),
             search_history: Default::default(),
             virtual_desktops: Vec::new(),
+            pinned_photos: Vec::new(),
         }
     }
 }

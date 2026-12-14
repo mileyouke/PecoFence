@@ -33,6 +33,7 @@ const CMD_NEW_SMART: u32 = 30;
 const CMD_UPDATE: u32 = 31;
 /// 「恢复右键菜单里的 Windows 菜单项」, while they are off after three ends of the shell helper.
 const CMD_WINDOWS_MENU_ON: u32 = 32;
+const CMD_PIN_PHOTO: u32 = 33;
 const CMD_ITEM_OPEN: u32 = 100;
 const CMD_ITEM_LOCATION: u32 = 101;
 /// Canonical verb of Windows' 打开文件所在的位置 on a shortcut (its target's folder).
@@ -553,6 +554,13 @@ impl App {
             )
             .icon(glyph::CODE);
         }
+        menu.item(
+            CMD_PIN_PHOTO,
+            pecofence_core::i18n::text("贴一张图钉照片…"),
+            false,
+            false,
+        )
+        .icon(glyph::ADD_TO);
         menu.submenu(
             pecofence_core::i18n::text("在桌面显示文件夹"),
             Self::show_folder_submenu(CMD_SHOW_FOLDER),
@@ -655,6 +663,7 @@ impl App {
             c if (CMD_SHOW_FOLDER..CMD_SHOW_FOLDER + 4).contains(&c) => {
                 self.show_folder_command(c - CMD_SHOW_FOLDER, x, y - 300, None)
             }
+            CMD_PIN_PHOTO => self.add_pinned_photo(x, y),
             CMD_NEW_SMART => self.queue.push(Command::OpenSmartEditor {
                 fence: None,
                 x,
