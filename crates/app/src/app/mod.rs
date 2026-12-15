@@ -1229,6 +1229,8 @@ fn not_recorded(cmd: &Command) -> bool {
             | Command::SettingsActivated
             | Command::RolledWidthStale(_)
             | Command::FenceInkChanged { .. }
+            | Command::PinnedPhotoChanged(_)
+            | Command::PinnedPhotoRemoved(_)
             | Command::ScriptPicturesReady { .. }
             // A web plugin's page asks for these, not the user: every `pf.*` call, its
             // notifications, its own start, reload and failure.
