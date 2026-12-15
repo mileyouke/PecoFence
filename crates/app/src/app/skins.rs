@@ -302,7 +302,8 @@ pub(super) fn load_skin_images(state: &AppState, pack: &SkinPack) -> Option<Skin
     if frames.is_empty() {
         return None;
     }
-    let ornament = decode(&format!("{}-ornament.jpg", pack.id), pack.ornament, 160);
+    let ornament = decode(&format!("{}-ornament.jpg", pack.id), pack.ornament, 160)
+        .map(|(key, image)| (key, center_square(image)));
     Some(SkinImages {
         border: pack.border,
         frames,
@@ -342,6 +343,7 @@ impl App {
             .and_then(|p| load_skin_images(&self.state, p))
             .map(Rc::new);
         *self.ctx.behavior.skin.borrow_mut() = images;
+        self.ctx.behavior.skin_slots.borrow_mut().clear();
         self.ctx
             .behavior
             .border_width
@@ -356,20 +358,30 @@ impl App {
             .set(self.state.config.settings.title_ornament == pecofence_core::TitleOrnament::Skin);
         // Wallpaper: only a skin with its own picture in 整套 mode replaces it.
         let want = if full {
-            pack.as_ref()
-                .and_then(|p| skin_wallpaper_path(&self.state, p))
+            pack.as_ref().map(|p| {
+                skin_wallpaper_path(&self.state, p)
+                    .map(|path| (Some(path), [255, 255, 255]))
+                    .unwrap_or_else(|| {
+                        // No picture in this pack: 整套 still changes the background,
+                        // to a pale tint of the pack colour (12/15 preview design).
+                        let tint = p.border.map(|c| (u16::from(c) + 2 * 255) / 3);
+                        (None, tint.map(|c| c as u8))
+                    })
+            })
         } else {
             None
         };
         match want {
-            Some(path) => {
+            Some((path, background)) => {
                 if self.state.config.settings.skin_wallpaper_backup.is_none()
                     && let Ok(snapshot) = wallpaper::query()
                 {
-                    let already = snapshot
-                        .monitors
-                        .iter()
-                        .all(|m| m.path.as_deref() == Some(path.as_path()));
+                    let already = path.as_ref().is_some_and(|path| {
+                        snapshot
+                            .monitors
+                            .iter()
+                            .all(|m| m.path.as_deref() == Some(path.as_path()))
+                    });
                     if !already {
                         self.state.config.settings.skin_wallpaper_backup =
                             Some(pecofence_core::SkinWallpaperBackup {
@@ -395,9 +407,11 @@ impl App {
                     let monitors: Vec<_> = snapshot
                         .monitors
                         .iter()
-                        .map(|m| (m.monitor_id.clone(), Some(path.clone())))
+                        .map(|m| (m.monitor_id.clone(), path.clone()))
                         .collect();
-                    let _ = wallpaper::set_wallpapers(&monitors, snapshot.background);
+                    if let Err(error) = wallpaper::set_wallpapers(&monitors, background) {
+                        tracing::warn!(%error, "整套 wallpaper not set");
+                    }
                 }
             }
             None => {
@@ -406,11 +420,12 @@ impl App {
                     // restore when the current picture is still a skin file.
                     let current = wallpaper::query().ok();
                     let still_skin = current.as_ref().is_some_and(|s| {
-                        s.monitors.iter().all(|m| {
-                            m.path.as_ref().is_some_and(|p| {
+                        s.monitors.iter().all(|m| match &m.path {
+                            None => true,
+                            Some(p) => {
                                 p.to_string_lossy().contains("skins")
                                     && p.to_string_lossy().contains("-wallpaper")
-                            })
+                            }
                         })
                     });
                     if still_skin {
@@ -419,7 +434,10 @@ impl App {
                             .iter()
                             .map(|m| (m.monitor_id.clone(), m.path.clone().map(PathBuf::from)))
                             .collect();
-                        let _ = wallpaper::set_wallpapers(&monitors, backup.background);
+                        if let Err(error) = wallpaper::set_wallpapers(&monitors, backup.background)
+                        {
+                            tracing::warn!(%error, "wallpaper restore failed");
+                        }
                     }
                     self.state.mark_dirty();
                     self.schedule_save();
@@ -459,4 +477,24 @@ fn base64_decode(text: &str) -> Option<Vec<u8>> {
         }
     }
     Some(out)
+}
+
+/// The ornament pictures are scene crops; squeezed whole into the 20px title slot they
+/// read as garbled stripes. Centre-crop to a square so the subject fills the slot.
+fn center_square(image: Image) -> Image {
+    let side = image.width.min(image.height);
+    if side == 0 || side == image.width && side == image.height {
+        return image;
+    }
+    let (x0, y0) = ((image.width - side) / 2, (image.height - side) / 2);
+    let mut bgra = Vec::with_capacity((side * side * 4) as usize);
+    for y in y0..y0 + side {
+        let row = ((y * image.width + x0) * 4) as usize;
+        bgra.extend_from_slice(&image.bgra[row..row + (side * 4) as usize]);
+    }
+    Image {
+        width: side,
+        height: side,
+        bgra,
+    }
 }

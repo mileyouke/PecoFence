@@ -1254,7 +1254,11 @@ impl FenceViewState {
             })
             .collect();
         let skin_draw = skin_images.as_ref().map(|images| {
-            let at = (self.fence_id.as_u128() as usize) % images.frames.len().max(1);
+            let at = {
+                let mut slots = self.behavior.skin_slots.borrow_mut();
+                let next = slots.len();
+                *slots.entry(self.fence_id.as_u128()).or_insert(next) % images.frames.len().max(1)
+            };
             SkinDraw {
                 frame: images.frames.get(at).map(|(k, i)| (k.as_str(), i)),
                 ornament: images.ornament.as_ref().map(|(k, i)| (k.as_str(), i)),

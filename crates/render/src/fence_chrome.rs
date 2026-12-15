@@ -3976,9 +3976,10 @@ impl FenceChrome {
                 && image.height > 0
             {
                 let bitmap = bitmaps.get_or_upload(session, key, image)?;
-                let side = 20.0;
-                let cover = (side / image.width as f32).max(side / image.height as f32);
-                let (w, h) = (image.width as f32 * cover, image.height as f32 * cover);
+                // Contain inside the slot: cover overflow spilled stripes over the title.
+                let side = 18.0;
+                let fit = (side / image.width as f32).min(side / image.height as f32);
+                let (w, h) = (image.width as f32 * fit, image.height as f32 * fit);
                 let dest = Rect::from_xywh(x + (20.0 - w) / 2.0, (title_h - h) / 2.0, w, h);
                 session.draw_bitmap(&bitmap, &dest, title_a);
                 x += TitleDeco::ICON_W;

@@ -197,6 +197,9 @@ pub struct Behavior {
     pub border_width: std::cell::Cell<f32>,
     pub bg_depth: std::cell::Cell<f32>,
     pub title_ornament: std::cell::Cell<bool>,
+    /// Frame style per fence, assigned in order so every style is used once before
+    /// any repeats (hashing the fence id left styles unused and doubled others).
+    pub skin_slots: std::cell::RefCell<std::collections::HashMap<u128, usize>>,
     /// 闲置时的不透明度 (`idleOpacity`): what a fence nobody uses fades to; 1 = never.
     pub idle_opacity: std::cell::Cell<f32>,
     /// Temporary readability backing while fences float over other applications.

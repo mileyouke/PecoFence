@@ -2730,6 +2730,7 @@ impl App {
                 title_ornament: std::cell::Cell::new(
                     state.config.settings.title_ornament == pecofence_core::TitleOrnament::Skin,
                 ),
+                skin_slots: std::cell::RefCell::new(std::collections::HashMap::new()),
                 floating: std::cell::Cell::new(false),
                 hover_peek: std::cell::Cell::new(state.config.settings.roll_up.hover_peek),
                 snapping: std::cell::Cell::new(state.config.settings.snapping.enabled),
