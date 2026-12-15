@@ -39,9 +39,7 @@ fn lavender() -> SkinPack {
         id: "lavender",
         name: "1 薰衣草涂鸦",
         border: [180, 156, 186],
-        theme_json: format!(
-            r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#B49CBA","titleColor":"#4A3560","light":{"tint":"#B49CBA55","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#4A3560","stroke":"#B49CBAAA"},"dark":{"tint":"#B49CBA44","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#B49CBAAA"}}"##
-        ),
+        theme_json: r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#B49CBA","titleColor":"#4A3560","light":{"tint":"#B49CBA55","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#4A3560","stroke":"#B49CBAAA"},"dark":{"tint":"#B49CBA44","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#B49CBAAA"}}"##.to_string(),
         frames: LAVENDER_FRAMES,
         ornament: LAVENDER_ORNAMENT,
         wallpaper: None,
@@ -62,9 +60,7 @@ fn sage() -> SkinPack {
         id: "sage",
         name: "2 鼠尾草花砖",
         border: [157, 179, 128],
-        theme_json: format!(
-            r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#9DB380","titleColor":"#3E4A2E","light":{"tint":"#9DB38055","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#3E4A2E","stroke":"#9DB380AA"},"dark":{"tint":"#9DB38044","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#9DB380AA"}}"##
-        ),
+        theme_json: r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#9DB380","titleColor":"#3E4A2E","light":{"tint":"#9DB38055","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#3E4A2E","stroke":"#9DB380AA"},"dark":{"tint":"#9DB38044","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#9DB380AA"}}"##.to_string(),
         frames: SAGE_FRAMES,
         ornament: SAGE_ORNAMENT,
         wallpaper: None,
@@ -76,9 +72,7 @@ fn mistblue() -> SkinPack {
         id: "mistblue",
         name: "3 雾蓝小角色（素材待高清）",
         border: [143, 176, 196],
-        theme_json: format!(
-            r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#8FB0C4","titleColor":"#2E4A5E","light":{"tint":"#8FB0C455","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#2E4A5E","stroke":"#8FB0C4AA"},"dark":{"tint":"#8FB0C444","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#8FB0C4AA"}}"##
-        ),
+        theme_json: r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#8FB0C4","titleColor":"#2E4A5E","light":{"tint":"#8FB0C455","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#2E4A5E","stroke":"#8FB0C4AA"},"dark":{"tint":"#8FB0C444","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#8FB0C4AA"}}"##.to_string(),
         frames: MISTBLUE_FRAMES,
         ornament: MISTBLUE_ORNAMENT,
         wallpaper: None,
@@ -90,9 +84,7 @@ fn fish() -> SkinPack {
         id: "fish",
         name: "4 奶油黄小鱼",
         border: [232, 200, 106],
-        theme_json: format!(
-            r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#E8C86A","titleColor":"#6B5518","light":{"tint":"#E8C86A55","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#6B5518","stroke":"#E8C86AAA"},"dark":{"tint":"#E8C86A44","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#E8C86AAA"}}"##
-        ),
+        theme_json: r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#E8C86A","titleColor":"#6B5518","light":{"tint":"#E8C86A55","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#6B5518","stroke":"#E8C86AAA"},"dark":{"tint":"#E8C86A44","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#E8C86AAA"}}"##.to_string(),
         frames: FISH_FRAMES,
         ornament: FISH_ORNAMENT,
         wallpaper: None,
@@ -104,14 +96,10 @@ fn pinkhouse() -> SkinPack {
         id: "pinkhouse",
         name: "5 粉色小屋",
         border: [229, 107, 156],
-        theme_json: format!(
-            r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#E56B9C","titleColor":"#7A2348","light":{"tint":"#E56B9C55","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#7A2348","stroke":"#E56B9CAA"},"dark":{"tint":"#E56B9C44","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#E56B9CAA"}}"##
-        ),
+        theme_json: r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#E56B9C","titleColor":"#7A2348","light":{"tint":"#E56B9C55","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#7A2348","stroke":"#E56B9CAA"},"dark":{"tint":"#E56B9C44","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#E56B9CAA"}}"##.to_string(),
         frames: PINKHOUSE_FRAMES,
         ornament: PINKHOUSE_ORNAMENT,
-        wallpaper: Some(include_bytes!(
-            "../../../../ui/skins/pinkhouse/wallpaper.jpg"
-        )),
+        wallpaper: Some(PINKHOUSE_WALLPAPER),
     }
 }
 const BLACKCAT_FRAMES: &[&str] = &[BLACKCAT_FRAME0];
@@ -120,14 +108,10 @@ fn blackcat() -> SkinPack {
         id: "blackcat",
         name: "6 粉色黑猫小狗",
         border: [232, 160, 184],
-        theme_json: format!(
-            r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#E8A0B8","titleColor":"#6B2E44","light":{"tint":"#E8A0B855","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#6B2E44","stroke":"#E8A0B8AA"},"dark":{"tint":"#E8A0B844","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#E8A0B8AA"}}"##
-        ),
+        theme_json: r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#E8A0B8","titleColor":"#6B2E44","light":{"tint":"#E8A0B855","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#6B2E44","stroke":"#E8A0B8AA"},"dark":{"tint":"#E8A0B844","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#E8A0B8AA"}}"##.to_string(),
         frames: BLACKCAT_FRAMES,
         ornament: BLACKCAT_ORNAMENT,
-        wallpaper: Some(include_bytes!(
-            "../../../../ui/skins/blackcat/wallpaper.jpg"
-        )),
+        wallpaper: Some(BLACKCAT_WALLPAPER),
     }
 }
 const TICKET_FRAMES: &[&str] = &[TICKET_FRAME0];
@@ -136,9 +120,7 @@ fn ticket() -> SkinPack {
         id: "ticket",
         name: "7 玫粉票据",
         border: [232, 67, 147],
-        theme_json: format!(
-            r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#E84393","titleColor":"#7A1450","light":{"tint":"#E8439355","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#7A1450","stroke":"#E84393AA"},"dark":{"tint":"#E8439344","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#E84393AA"}}"##
-        ),
+        theme_json: r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#E84393","titleColor":"#7A1450","light":{"tint":"#E8439355","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#7A1450","stroke":"#E84393AA"},"dark":{"tint":"#E8439344","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#E84393AA"}}"##.to_string(),
         frames: TICKET_FRAMES,
         ornament: TICKET_ORNAMENT,
         wallpaper: None,
@@ -150,14 +132,10 @@ fn autumncat() -> SkinPack {
         id: "autumncat",
         name: "8 秋日窗边猫",
         border: [138, 154, 122],
-        theme_json: format!(
-            r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#8A9A7A","titleColor":"#3E4A34","light":{"tint":"#8A9A7A55","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#3E4A34","stroke":"#8A9A7AAA"},"dark":{"tint":"#8A9A7A44","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#8A9A7AAA"}}"##
-        ),
+        theme_json: r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#8A9A7A","titleColor":"#3E4A34","light":{"tint":"#8A9A7A55","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#3E4A34","stroke":"#8A9A7AAA"},"dark":{"tint":"#8A9A7A44","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#8A9A7AAA"}}"##.to_string(),
         frames: AUTUMNCAT_FRAMES,
         ornament: AUTUMNCAT_ORNAMENT,
-        wallpaper: Some(include_bytes!(
-            "../../../../ui/skins/autumncat/wallpaper.jpg"
-        )),
+        wallpaper: Some(AUTUMNCAT_WALLPAPER),
     }
 }
 const ORCHID_FRAMES: &[&str] = &[ORCHID_FRAME0, ORCHID_FRAME1, ORCHID_FRAME2];
@@ -166,9 +144,7 @@ fn orchid() -> SkinPack {
         id: "orchid",
         name: "10 粉绿油画",
         border: [168, 196, 160],
-        theme_json: format!(
-            r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#A8C4A0","titleColor":"#3A5A34","light":{"tint":"#A8C4A055","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#3A5A34","stroke":"#A8C4A0AA"},"dark":{"tint":"#A8C4A044","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#A8C4A0AA"}}"##
-        ),
+        theme_json: r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#A8C4A0","titleColor":"#3A5A34","light":{"tint":"#A8C4A055","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#3A5A34","stroke":"#A8C4A0AA"},"dark":{"tint":"#A8C4A044","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#A8C4A0AA"}}"##.to_string(),
         frames: ORCHID_FRAMES,
         ornament: ORCHID_ORNAMENT,
         wallpaper: Some(ORCHID_WALLPAPER),
@@ -186,9 +162,7 @@ fn popcat() -> SkinPack {
         id: "popcat",
         name: "11 撞色黑猫",
         border: [232, 67, 147],
-        theme_json: format!(
-            r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#E84393","titleColor":"#333333","light":{"tint":"#E8439355","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#333333","stroke":"#E84393AA"},"dark":{"tint":"#E8439344","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#E84393AA"}}"##
-        ),
+        theme_json: r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#E84393","titleColor":"#333333","light":{"tint":"#E8439355","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#333333","stroke":"#E84393AA"},"dark":{"tint":"#E8439344","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#E84393AA"}}"##.to_string(),
         frames: POPCAT_FRAMES,
         ornament: POPCAT_ORNAMENT,
         wallpaper: Some(POPCAT_WALLPAPER),
@@ -205,9 +179,7 @@ fn animals() -> SkinPack {
         id: "animals",
         name: "12 小动物底边框",
         border: [122, 176, 216],
-        theme_json: format!(
-            r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#7AB0D8","titleColor":"#2E4A6B","light":{"tint":"#7AB0D855","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#2E4A6B","stroke":"#7AB0D8AA"},"dark":{"tint":"#7AB0D844","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#7AB0D8AA"}}"##
-        ),
+        theme_json: r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#7AB0D8","titleColor":"#2E4A6B","light":{"tint":"#7AB0D855","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#2E4A6B","stroke":"#7AB0D8AA"},"dark":{"tint":"#7AB0D844","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#7AB0D8AA"}}"##.to_string(),
         frames: ANIMALS_FRAMES,
         ornament: ANIMALS_ORNAMENT,
         wallpaper: None,
@@ -219,9 +191,7 @@ fn cactus() -> SkinPack {
         id: "cactus",
         name: "13 奶油黄绿仙人掌",
         border: [168, 196, 138],
-        theme_json: format!(
-            r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#A8C48A","titleColor":"#44582E","light":{"tint":"#A8C48A55","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#44582E","stroke":"#A8C48AAA"},"dark":{"tint":"#A8C48A44","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#A8C48AAA"}}"##
-        ),
+        theme_json: r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#A8C48A","titleColor":"#44582E","light":{"tint":"#A8C48A55","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#44582E","stroke":"#A8C48AAA"},"dark":{"tint":"#A8C48A44","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#A8C48AAA"}}"##.to_string(),
         frames: CACTUS_FRAMES,
         ornament: CACTUS_ORNAMENT,
         wallpaper: Some(CACTUS_WALLPAPER),
@@ -239,9 +209,7 @@ fn autumn() -> SkinPack {
         id: "autumn",
         name: "14 秋日暖橙小角色",
         border: [216, 138, 74],
-        theme_json: format!(
-            r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#D88A4A","titleColor":"#6B3A14","light":{"tint":"#D88A4A55","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#6B3A14","stroke":"#D88A4AAA"},"dark":{"tint":"#D88A4A44","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#D88A4AAA"}}"##
-        ),
+        theme_json: r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#D88A4A","titleColor":"#6B3A14","light":{"tint":"#D88A4A55","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#6B3A14","stroke":"#D88A4AAA"},"dark":{"tint":"#D88A4A44","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#D88A4AAA"}}"##.to_string(),
         frames: AUTUMN_FRAMES,
         ornament: AUTUMN_ORNAMENT,
         wallpaper: Some(AUTUMN_WALLPAPER),
@@ -262,9 +230,7 @@ fn fabric() -> SkinPack {
         id: "fabric",
         name: "15 布纹格纹",
         border: [196, 168, 184],
-        theme_json: format!(
-            r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#C4A8B8","titleColor":"#5E4454","light":{"tint":"#C4A8B855","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#5E4454","stroke":"#C4A8B8AA"},"dark":{"tint":"#C4A8B844","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#C4A8B8AA"}}"##
-        ),
+        theme_json: r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#C4A8B8","titleColor":"#5E4454","light":{"tint":"#C4A8B855","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#5E4454","stroke":"#C4A8B8AA"},"dark":{"tint":"#C4A8B844","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#C4A8B8AA"}}"##.to_string(),
         frames: FABRIC_FRAMES,
         ornament: FABRIC_ORNAMENT,
         wallpaper: None,
@@ -310,7 +276,7 @@ pub fn skin_pack(id: &str) -> Option<SkinPack> {
 pub(super) fn load_skin_images(state: &AppState, pack: &SkinPack) -> Option<SkinImages> {
     let dir = state.config_dir().join("skins");
     std::fs::create_dir_all(&dir).ok()?;
-    let mut decode = |name: &str, encoded: &str, max: u32| -> Option<(String, Image)> {
+    let decode = |name: &str, encoded: &str, max: u32| -> Option<(String, Image)> {
         let path = dir.join(name);
         let bytes = base64_decode(encoded)?;
         let stale = std::fs::metadata(&path).map_or(true, |m| m.len() != bytes.len() as u64);

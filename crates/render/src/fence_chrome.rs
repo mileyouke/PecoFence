@@ -8337,6 +8337,7 @@ mod tests {
             search_glyph: false,
             desktop_icon: false,
             locked: false,
+            ornament: false,
         };
         assert_eq!(up.title_x(), 16.0 + TitleDeco::ICON_W);
         let left = chrome.lone_up_box("2026", None, 1, Left, 300.0, (false, false), 0.0, 36.0);
@@ -8378,6 +8379,7 @@ mod tests {
             search_glyph: false,
             desktop_icon: false,
             locked: false,
+            ornament: false,
         };
         assert!(hidden.up_at_left());
         assert_eq!(hidden.title_x(), 16.0 + TitleDeco::UP_W);
