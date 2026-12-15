@@ -14,6 +14,18 @@ use super::skins_assets_9::*;
 use super::skins_assets_10::*;
 use super::skins_assets_11::*;
 use super::skins_assets_12::*;
+use super::skins_assets_13::*;
+use super::skins_assets_14::*;
+use super::skins_assets_15::*;
+use super::skins_assets_16::*;
+use super::skins_assets_17::*;
+use super::skins_assets_18::*;
+use super::skins_assets_19::*;
+use super::skins_assets_20::*;
+use super::skins_assets_21::*;
+use super::skins_assets_22::*;
+use super::skins_assets_23::*;
+use super::skins_assets_24::*;
 use super::*;
 use crate::fence_window::SkinImages;
 
@@ -73,7 +85,7 @@ const MISTBLUE_FRAMES: &[&str] = &[MISTBLUE_FRAME0];
 fn mistblue() -> SkinPack {
     SkinPack {
         id: "mistblue",
-        name: "3 雾蓝小角色（素材待高清）",
+        name: "3 雾蓝小角色",
         border: [143, 176, 196],
         theme_json: r##"{"base":"fluent","blur":18,"cornerRadius":18,"accent":"#8FB0C4","titleColor":"#2E4A5E","light":{"tint":"#8FB0C455","luminosity":0.35,"glassLayerFill":"#FFFFFF66","textPrimary":"#2E4A5E","stroke":"#8FB0C4AA"},"dark":{"tint":"#8FB0C444","glassLayerFill":"#20202866","textPrimary":"#FFFFFF","titleColor":"#FFFFFF","stroke":"#8FB0C4AA"}}"##.to_string(),
         frames: MISTBLUE_FRAMES,
