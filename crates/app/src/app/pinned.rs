@@ -33,18 +33,10 @@ struct PinState {
     moved: bool,
 }
 
+#[derive(Default)]
 pub struct PinnedPhotos {
     class: Option<WindowClass>,
     windows: HashMap<Uuid, Window>,
-}
-
-impl Default for PinnedPhotos {
-    fn default() -> Self {
-        Self {
-            class: None,
-            windows: HashMap::new(),
-        }
-    }
 }
 
 /// Composes the paper bitmap: equal white border on all sides, the photo inside,
