@@ -1173,6 +1173,52 @@ fn header_foreground(
     *theme
 }
 
+/// The largest rect with the picture's aspect that fits inside `outer`, centred: the whole
+/// picture stays visible (完整显示), never cropped at the edges.
+fn contain_rect(outer: Rect, image_w: u32, image_h: u32) -> Rect {
+    let scale = (outer.width() / image_w.max(1) as f32).min(outer.height() / image_h.max(1) as f32);
+    let (w, h) = (image_w as f32 * scale, image_h as f32 * scale);
+    Rect::from_xywh(
+        outer.left + (outer.width() - w) / 2.0,
+        outer.top + (outer.height() - h) / 2.0,
+        w,
+        h,
+    )
+}
+
+/// Mean colour of the picture's border pixels (sampled), for the contain letterbox bands:
+/// the fill continues the artwork's own edge instead of showing the glass behind it.
+fn skin_edge_color(image: &crate::Image) -> ColorF {
+    let (w, h) = (image.width, image.height);
+    if w == 0 || h == 0 || image.bgra.len() < (w * h * 4) as usize {
+        return ColorF::new(1.0, 1.0, 1.0, 1.0);
+    }
+    let (mut b, mut g, mut r, mut n) = (0u64, 0u64, 0u64, 0u64);
+    let mut sample = |x: u32, y: u32| {
+        let at = ((y * w + x) * 4) as usize;
+        b += u64::from(image.bgra[at]);
+        g += u64::from(image.bgra[at + 1]);
+        r += u64::from(image.bgra[at + 2]);
+        n += 1;
+    };
+    let step_x = (w / 64).max(1);
+    let step_y = (h / 64).max(1);
+    let mut x = 0;
+    while x < w {
+        sample(x, 0);
+        sample(x, h - 1);
+        x += step_x;
+    }
+    let mut y = step_y;
+    while y + step_y < h {
+        sample(0, y);
+        sample(w - 1, y);
+        y += step_y;
+    }
+    let mean = |sum: u64| (sum / n.max(1)) as f32 / 255.0;
+    ColorF::new(mean(r), mean(g), mean(b), 1.0)
+}
+
 /// The fence plate inside `outer` (the whole surface, or the part below a folded title row):
 /// backdrop material, opacity veil, tint wash, sheen and the 1 px rim, all at `plate_a`
 /// (a fully transparent fence fades them in only while the pointer is over it). `opacity` is
@@ -1322,16 +1368,17 @@ fn draw_plate(
         }
     }
 
-    // 皮肤框面: the pack's frame picture covers the plate (cover-fit, anchored at the
-    // plate top so a folded title row does not stretch it), under tint and rim.
+    // 皮肤框面: the pack's frame picture is shown whole (contain-fit, centred): cover-fit
+    // cropped the artwork's edges, which read as a broken theme. The letterbox bands take
+    // the picture's own edge colour so the plate still reads as one themed surface.
     if let Some((key, image)) = skin.and_then(|s| s.frame)
         && image.width > 0
         && image.height > 0
     {
         let bitmap = bitmaps.get_or_upload(session, key, image)?;
-        let cover = (outer.width() / image.width as f32).max(outer.height() / image.height as f32);
-        let (w, h) = (image.width as f32 * cover, image.height as f32 * cover);
-        let dest = Rect::from_xywh(outer.left + (outer.width() - w) / 2.0, plate_top, w, h);
+        let band = session.create_solid_brush(with_alpha(skin_edge_color(image), plate_a))?;
+        session.fill_rounded_rect(&RoundedRect::uniform(shape, radius), &band);
+        let dest = contain_rect(outer, image.width, image.height);
         session.draw_bitmap(&bitmap, &dest, plate_a);
         // A light plate veil keeps icons and titles readable over busy artwork.
         let veil = session.create_solid_brush(ColorF::new(1.0, 1.0, 1.0, 0.45 * plate_a))?;
@@ -7584,6 +7631,40 @@ fn balanced_wrap_span(text: &str, format: &TextFormat, width: f32) -> (f32, f32)
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_skin_picture_is_contained_whole_and_its_bands_take_the_edge_colour() {
+        // A wide picture in a tall fence and a tall picture in a wide strip: both fit
+        // entirely inside, centred, aspect kept (no edge cropped as cover-fit did).
+        let outer = Rect::from_xywh(10.0, 20.0, 200.0, 300.0);
+        let wide = contain_rect(outer, 400, 200);
+        assert_eq!((wide.width(), wide.height()), (200.0, 100.0));
+        assert_eq!((wide.left, wide.top), (10.0, 120.0));
+        let strip = Rect::from_xywh(0.0, 0.0, 300.0, 40.0);
+        let tall = contain_rect(strip, 200, 400);
+        assert_eq!((tall.width(), tall.height()), (20.0, 40.0));
+        assert_eq!((tall.left, tall.top), (140.0, 0.0));
+        // Border pixels red, centre blue: the band colour is the border's.
+        let mut bgra = vec![0u8; 4 * 4 * 4];
+        for y in 0..4 {
+            for x in 0..4 {
+                let at = (y * 4 + x) * 4;
+                if x == 0 || y == 0 || x == 3 || y == 3 {
+                    bgra[at + 2] = 255;
+                } else {
+                    bgra[at] = 255;
+                }
+                bgra[at + 3] = 255;
+            }
+        }
+        let image = crate::Image {
+            width: 4,
+            height: 4,
+            bgra,
+        };
+        let edge = skin_edge_color(&image);
+        assert_eq!((edge.r, edge.g, edge.b), (1.0, 0.0, 0.0));
+    }
 
     #[test]
     fn the_text_of_an_empty_fence_breaks_into_lines_of_about_one_length() {
