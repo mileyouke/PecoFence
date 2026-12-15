@@ -683,6 +683,27 @@ pub fn query() -> Result<WallpaperSnapshot> {
     ExplorerObject::default().query()
 }
 
+/// Set each monitor's wallpaper (整套皮肤), position Fill. Requires COM on this thread.
+/// An empty path clears the picture (solid background).
+pub fn set_wallpapers(monitors: &[(String, Option<PathBuf>)], background: [u8; 3]) -> Result<()> {
+    let mut object = ExplorerObject::default();
+    let dw = object.object()?;
+    // SAFETY: COM calls on a live interface; wide strings outlive each call.
+    unsafe {
+        for (monitor_id, path) in monitors {
+            let id = to_wide(monitor_id);
+            let file = to_wide(path.as_deref().map_or("", |p| p.to_str().unwrap_or("")));
+            dw.SetWallpaper(PCWSTR(id.as_ptr()), PCWSTR(file.as_ptr()))
+                .ok()?;
+        }
+        let _ = dw.SetPosition(DWPOS_FILL);
+        let color =
+            background[0] as u32 | (background[1] as u32) << 8 | (background[2] as u32) << 16;
+        let _ = dw.SetBackgroundColor(COLORREF(color));
+    }
+    Ok(())
+}
+
 /// Explorer's wallpaper object (`IDesktopWallpaper`), kept by the thread that reads the
 /// wallpaper for all its reads. The object lives in Explorer, one for all programs, and for
 /// every new client object Explorer reads its pictures again while a flag from its start is set

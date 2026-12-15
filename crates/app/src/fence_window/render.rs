@@ -1186,7 +1186,9 @@ impl FenceViewState {
         let pill = self
             .pill_anim
             .map(|(x, w)| (x.value_at(now), w.value_at(now)));
-        let deco = self.laid_deco();
+        let mut deco = self.laid_deco();
+        let skin_images = self.behavior.skin.borrow().clone();
+        deco.ornament = skin_images.is_some() && self.behavior.title_ornament.get();
         // A title in the fence's own tint (标题颜色 → 跟随色调) sits on a band washed with
         // that tint: its lightness moves until it reads against the band.
         let tint = self.style.tint;
@@ -1213,6 +1215,11 @@ impl FenceViewState {
             hide_count_and_chevron: self.behavior.hide_count_and_chevron.get(),
             rail_chevron_first: self.rail_chevron_first(),
             title_color: on_band(self.style.title_color),
+            border_width: self.behavior.border_width.get(),
+            border_color: skin_images
+                .as_ref()
+                .map(|s| ColorF::from_rgba8(s.border[0], s.border[1], s.border[2], 0xFF)),
+            bg_depth: self.behavior.bg_depth.get(),
             ..self.style
         };
         let pressed_tab = match self.pressed {
@@ -1246,6 +1253,13 @@ impl FenceViewState {
                 badge: badges[i].as_deref(),
             })
             .collect();
+        let skin_draw = skin_images.as_ref().map(|images| {
+            let at = (self.fence_id.as_u128() as usize) % images.frames.len().max(1);
+            SkinDraw {
+                frame: images.frames.get(at).map(|(k, i)| (k.as_str(), i)),
+                ornament: images.ornament.as_ref().map(|(k, i)| (k.as_str(), i)),
+            }
+        });
         let title_focus = self.title_focus();
         let ok = self.chrome_panel.draw(self.dpi, |session, wd, hd| {
             chrome.draw(
@@ -1270,6 +1284,7 @@ impl FenceViewState {
                 deco,
                 state,
                 style,
+                skin_draw,
             )?;
             // Not on a title row that is folded away (「鼠标悬停时才显示标题栏」).
             if title_focus && (rolled || state.title > 0.0) {

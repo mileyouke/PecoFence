@@ -217,6 +217,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 title_size,
                 ..Default::default()
             },
+            None,
         )
     })?;
     let plate = target.read_pixels()?;

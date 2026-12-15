@@ -38,12 +38,30 @@ pub(super) fn theme_for(
     }
 }
 
+/// 磨砂程度 override on top of the theme (None follows the theme file).
+pub(super) fn with_frost(mut theme: Theme, frost: Option<f32>) -> Theme {
+    if let Some(v) = frost {
+        theme.material.blur_sigma_dip = v.clamp(0.0, 60.0);
+    }
+    theme
+}
+
 /// The custom theme the settings name, read from the `themes` folder: None when no theme is
 /// chosen, an error (also written to the log) when the file is missing or invalid. The fences
 /// then keep the built-in style.
 pub(super) fn load_custom_theme(
     state: &AppState,
 ) -> std::result::Result<Option<CustomTheme>, String> {
+    // A skin pack's colours win over a theme file while the skin is chosen.
+    if let Some(pack) = state
+        .config
+        .settings
+        .skin_theme
+        .as_deref()
+        .and_then(super::skins::skin_pack)
+    {
+        return CustomTheme::parse(&pack.theme_json).map(Some);
+    }
     let Some(name) = state.config.settings.custom_theme.as_deref() else {
         return Ok(None);
     };
@@ -1929,7 +1947,10 @@ impl App {
             return;
         }
         let theme_changed = mode != self.theme_mode || style_changed;
-        let theme = theme_for(mode, style, custom.as_ref(), accent.as_ref());
+        let theme = with_frost(
+            theme_for(mode, style, custom.as_ref(), accent.as_ref()),
+            self.state.config.settings.frost_blur,
+        );
         // The wallpaper sets are accent-independent and expensive: rebuild them only for a
         // mode change (or a forced refresh), not for a Settings › Colours retint. They are
         // decoded on a worker thread, and until the pictures are there nothing changes: this

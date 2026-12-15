@@ -95,6 +95,16 @@ mod rating;
 mod search;
 mod settings;
 mod shared_folder;
+mod skins;
+mod skins_assets_1;
+mod skins_assets_2;
+mod skins_assets_3;
+mod skins_assets_4;
+mod skins_assets_5;
+mod skins_assets_6;
+mod skins_assets_7;
+mod skins_assets_8;
+mod skins_assets_9;
 mod smart;
 mod smart_editor;
 mod sync;
@@ -1405,11 +1415,14 @@ impl App {
         let loaded = load_custom_theme(&state);
         let custom_theme_error = loaded.as_ref().err().cloned();
         let custom_theme = loaded.ok().flatten();
-        let theme = theme_for(
-            theme_mode,
-            state.config.settings.theme_style,
-            custom_theme.as_ref(),
-            accent.as_ref(),
+        let theme = visuals::with_frost(
+            theme_for(
+                theme_mode,
+                state.config.settings.theme_style,
+                custom_theme.as_ref(),
+                accent.as_ref(),
+            ),
+            state.config.settings.frost_blur,
         );
         // Decoded on a worker while the rest of startup runs; in place before the first fence.
         let start_wake = sync::StartWake::default();
@@ -2711,6 +2724,12 @@ impl App {
             shadow_class: ShadowWindow::register_class()?,
             shadow_style: std::cell::Cell::new(shadow_style_for(&theme)),
             behavior: Rc::new(Behavior {
+                skin: std::cell::RefCell::new(None),
+                border_width: std::cell::Cell::new(state.config.settings.border_width),
+                bg_depth: std::cell::Cell::new(state.config.settings.bg_depth),
+                title_ornament: std::cell::Cell::new(
+                    state.config.settings.title_ornament == pecofence_core::TitleOrnament::Skin,
+                ),
                 floating: std::cell::Cell::new(false),
                 hover_peek: std::cell::Cell::new(state.config.settings.roll_up.hover_peek),
                 snapping: std::cell::Cell::new(state.config.settings.snapping.enabled),
@@ -3080,6 +3099,7 @@ impl App {
             }
         }
         app.sync_pinned_photos();
+        app.apply_skin();
         app.sync_peek_hotkey();
         app.sync_windows_desktop_hotkey();
         app.sync_dialog_jump();

@@ -36,7 +36,7 @@ use pecofence_render::fence_chrome::{
     Backdrop, BackdropCrop, ContentDraw, CornerMark, EmptyAction, FenceChrome, FenceStyle,
     GroupHeaderDraw, HeaderColumn, ItemCell, RAIL_BOTTOM, RAIL_COLLAPSED_BOTTOM, RAIL_ROW_H,
     RAIL_ROW_INSET, RAIL_ROW_RIGHT, RAIL_TOP, RowCell, RowColumns, RowsDraw, ScrollbarDraw,
-    StripClip, TabDraw, TitleDeco, TitleState,
+    SkinDraw, StripClip, TabDraw, TitleDeco, TitleState,
 };
 use pecofence_render::motion::{self, Curve, Fades, Motion, Prop, Tween};
 use pecofence_render::{
@@ -183,8 +183,20 @@ pub struct FenceContext {
     pub frames: Rc<FrameClock>,
 }
 
+/// A skin pack's decoded pictures, shared by all fences (static, cached by key).
+pub struct SkinImages {
+    pub border: [u8; 3],
+    pub frames: Vec<(String, pecofence_render::Image)>,
+    pub ornament: Option<(String, pecofence_render::Image)>,
+}
+
 /// Live-tunable behaviour flags shared by all fence windows (mirrors `Settings`).
 pub struct Behavior {
+    /// 皮肤主题 pictures (None = no skin).
+    pub skin: std::cell::RefCell<Option<std::rc::Rc<SkinImages>>>,
+    pub border_width: std::cell::Cell<f32>,
+    pub bg_depth: std::cell::Cell<f32>,
+    pub title_ornament: std::cell::Cell<bool>,
     /// 闲置时的不透明度 (`idleOpacity`): what a fence nobody uses fades to; 1 = never.
     pub idle_opacity: std::cell::Cell<f32>,
     /// Temporary readability backing while fences float over other applications.

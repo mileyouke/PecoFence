@@ -1848,10 +1848,18 @@ impl App {
             .behavior
             .backdrop
             .set(backdrop_mode_for(new.backdrop));
+        let skin_changed = new.skin_theme != old.skin_theme
+            || new.skin_mode != old.skin_mode
+            || new.border_style != old.border_style
+            || new.border_width != old.border_width
+            || new.frost_blur != old.frost_blur
+            || new.bg_depth != old.bg_depth
+            || new.title_ornament != old.title_ornament;
         let visual_changed = new.theme != old.theme
             || new.theme_style != old.theme_style
             || new.custom_theme != old.custom_theme
-            || new.backdrop != old.backdrop;
+            || new.backdrop != old.backdrop
+            || skin_changed;
         let icons_changed = new.icons != old.icons;
         let font_changed = new.font != old.font;
         let push_changed = new.roll_up.push_neighbors != old.roll_up.push_neighbors;
@@ -1912,6 +1920,9 @@ impl App {
         }
         if icons_changed {
             self.apply_icon_variant();
+        }
+        if skin_changed {
+            self.apply_skin();
         }
         if visual_changed {
             self.refresh_visuals(true);

@@ -803,6 +803,20 @@
             <div class="s" id="customThemeHelp"></div>
             <div class="s error" id="customThemeError" aria-live="polite" hidden></div>
           </div></details></div>
+      <div class="card"><div class="l"><span class="ic">&#xE771;</span><div><div class="t">皮肤主题</div><div class="s">整套换装：框面图案、标题挂件和配色一起换；3 雾蓝素材待高清重画</div></div></div>
+        <select data-bind="skinTheme"><option value="">不使用皮肤</option><option value="lavender">1 薰衣草涂鸦</option><option value="sage">2 鼠尾草花砖</option><option value="mistblue">3 雾蓝小角色（素材待高清）</option><option value="fish">4 奶油黄小鱼</option><option value="pinkhouse">5 粉色小屋</option><option value="blackcat">6 粉色黑猫小狗</option><option value="ticket">7 玫粉票据</option><option value="autumncat">8 秋日窗边猫</option><option value="orchid">10 粉绿油画</option><option value="popcat">11 撞色黑猫</option><option value="animals">12 小动物底边框</option><option value="cactus">13 奶油黄绿仙人掌</option><option value="autumn">14 秋日暖橙小角色</option><option value="fabric">15 布纹格纹</option></select></div>
+      <div class="card"><div class="l"><span class="ic">&#xE7C4;</span><div><div class="t">皮肤模式</div><div class="s">整套：连壁纸一起换（原壁纸会备份，切回自动恢复）；只换框：保留你的壁纸</div></div></div>
+        <select data-bind="skinMode"><option value="frameOnly">只换框</option><option value="full">整套（背景加框）</option></select></div>
+      <div class="card"><div class="l"><span class="ic">&#xE8B3;</span><div><div class="t">边框样式</div><div class="s">单独选一个框样式，盖在皮肤之上</div></div></div>
+        <select data-bind="borderStyle"><option value="">跟随皮肤</option><option value="wavecat">9 深蓝海浪猫</option></select></div>
+      <div class="card"><div class="l"><span class="ic">&#xE8B3;</span><div><div class="t">边框粗细</div></div></div>
+        <select data-bind="borderWidth"><option value="0">细线</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="6">6</option></select></div>
+      <div class="card"><div class="l"><span class="ic">&#xE706;</span><div><div class="t">磨砂程度</div><div class="s">松手后应用；跟随主题时用皮肤或主题文件的值</div></div></div>
+        <select data-bind="frostBlur"><option value="">跟随主题</option><option value="0">清玻璃</option><option value="10">轻磨砂</option><option value="20">中磨砂</option><option value="35">重磨砂</option><option value="50">全磨砂</option></select></div>
+      <div class="card"><div class="l"><span class="ic">&#xE706;</span><div><div class="t">背景深浅</div></div></div>
+        <select data-bind="bgDepth"><option value="0.2">更浅</option><option value="0.35">稍浅</option><option value="0.5">适中</option><option value="0.65">稍深</option><option value="0.8">更深</option></select></div>
+      <div class="card"><div class="l"><span class="ic">&#xE8B3;</span><div><div class="t">标题栏小挂件</div></div></div>
+        <select data-bind="titleOrnament"><option value="skin">皮肤挂件</option><option value="none">不显示</option></select></div>
       <div class="card" id="liveRealtimeCard"><div class="l"><span class="ic" data-alt="&#xE7C4;">&#xE7C4;</span><div><div class="t">动态壁纸实时渲染</div><div class="s">Liquid Glass 栅栏里显示正在播放的壁纸；关闭后显示壁纸的静止截图或半透明玻璃</div></div></div><div class="toggle" role="switch" tabindex="0" data-bind="liveWallpaper.realtime"></div></div>
       <div class="card" id="liveFpsCard"><div class="l"><span class="ic">&#xE9D9;</span><div><div class="t">实时帧率</div><div class="s">每秒从动态壁纸取多少帧</div></div></div>
         <select data-bind="liveWallpaper.fps"><option value="15">15 fps</option><option value="30">30 fps</option><option value="60">60 fps</option></select></div>
@@ -2031,7 +2045,7 @@
           const v = String(Math.round(cur * 100) / 100);
           ensureOption(el, v, Math.round(cur * 100) + '%'); el.value = v;
         } else {
-          const value = String(cur);
+          const value = cur == null ? '' : String(cur);
           if (path === 'snapping.gapPx') {
             ensureOption(el, value, tf("{0} px", cur));
             // A gap that is no preset stands among the presets by its size: 5 px after 4 px.
@@ -2040,7 +2054,7 @@
           }
           el.value = value;
         }
-        el.onchange = () => { const v = el.value; set(root, p, isNaN(v) || v === '' ? v : Number(v)); commit(path); };
+        el.onchange = () => { const v = el.value; set(root, p, v === '' && ['skinTheme','borderStyle','frostBlur'].includes(path) ? null : isNaN(v) || v === '' ? v : Number(v)); commit(path); };
       } else if (el === defaultIconSize.input) {
         defaultIconSize.set(cur);
         defaultIconSize.onInput = v => { set(root, p, v); renderAppearance(); };
