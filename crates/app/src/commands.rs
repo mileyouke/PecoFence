@@ -1,6 +1,7 @@
 //! UI-thread command queue: window handlers push commands and poke the control window; the
 //! `App` drains them outside any handler, so no `RefCell` is ever borrowed re-entrantly.
 
+use pecofence_core::model::PinnedPhoto;
 use pecofence_core::{FenceId, ItemId};
 use pecofence_platform::window::Window;
 use pecofence_platform::{HWND, RECT, msg};
@@ -160,6 +161,10 @@ pub enum Command {
     /// if it now covers another fence, it moves to the nearest free spot.
     FenceDropped(FenceId),
     ToggleRollUp(FenceId),
+    /// A pinned photo was moved / resized / rotated; persist it.
+    PinnedPhotoChanged(PinnedPhoto),
+    /// A pinned photo was taken down; forget it and destroy its window.
+    PinnedPhotoRemoved(uuid::Uuid),
     /// A rolled title row as wide as it needs (`rollUp.compactRolled`) needs another width: a
     /// clock's time got longer or shorter (9:59 to 10:00).
     RolledWidthStale(FenceId),

@@ -87,6 +87,7 @@ mod menus;
 mod migrate;
 mod motion;
 mod peek;
+mod pinned;
 mod plugins;
 mod portals;
 mod push;
@@ -94,6 +95,31 @@ mod rating;
 mod search;
 mod settings;
 mod shared_folder;
+mod skins;
+mod skins_assets_1;
+mod skins_assets_10;
+mod skins_assets_11;
+mod skins_assets_12;
+mod skins_assets_13;
+mod skins_assets_14;
+mod skins_assets_15;
+mod skins_assets_16;
+mod skins_assets_17;
+mod skins_assets_18;
+mod skins_assets_19;
+mod skins_assets_2;
+mod skins_assets_20;
+mod skins_assets_21;
+mod skins_assets_22;
+mod skins_assets_23;
+mod skins_assets_24;
+mod skins_assets_3;
+mod skins_assets_4;
+mod skins_assets_5;
+mod skins_assets_6;
+mod skins_assets_7;
+mod skins_assets_8;
+mod skins_assets_9;
 mod smart;
 mod smart_editor;
 mod sync;
@@ -583,6 +609,8 @@ pub struct App {
     /// Our rubber band for desktop marquees (created on first use), and whether the marquee in
     /// progress shows it (only while Explorer's icons are hidden: Explorer draws its own).
     marquee_band: Option<crate::marquee_band::MarqueeBand>,
+    /// 桌面图钉照片 windows, independent of fences and themes.
+    pinned: pinned::PinnedPhotos,
     marquee_work: group::MarqueeWork,
     marquee_draws_band: bool,
     /// The rectangle being drawn has put its band on screen since the press (a band that is
@@ -1226,6 +1254,8 @@ fn not_recorded(cmd: &Command) -> bool {
             | Command::SettingsActivated
             | Command::RolledWidthStale(_)
             | Command::FenceInkChanged { .. }
+            | Command::PinnedPhotoChanged(_)
+            | Command::PinnedPhotoRemoved(_)
             | Command::ScriptPicturesReady { .. }
             // A web plugin's page asks for these, not the user: every `pf.*` call, its
             // notifications, its own start, reload and failure.
@@ -1400,11 +1430,14 @@ impl App {
         let loaded = load_custom_theme(&state);
         let custom_theme_error = loaded.as_ref().err().cloned();
         let custom_theme = loaded.ok().flatten();
-        let theme = theme_for(
-            theme_mode,
-            state.config.settings.theme_style,
-            custom_theme.as_ref(),
-            accent.as_ref(),
+        let theme = visuals::with_frost(
+            theme_for(
+                theme_mode,
+                state.config.settings.theme_style,
+                custom_theme.as_ref(),
+                accent.as_ref(),
+            ),
+            state.config.settings.frost_blur,
         );
         // Decoded on a worker while the rest of startup runs; in place before the first fence.
         let start_wake = sync::StartWake::default();
@@ -2706,6 +2739,13 @@ impl App {
             shadow_class: ShadowWindow::register_class()?,
             shadow_style: std::cell::Cell::new(shadow_style_for(&theme)),
             behavior: Rc::new(Behavior {
+                skin: std::cell::RefCell::new(None),
+                border_width: std::cell::Cell::new(state.config.settings.border_width),
+                bg_depth: std::cell::Cell::new(state.config.settings.bg_depth),
+                title_ornament: std::cell::Cell::new(
+                    state.config.settings.title_ornament == pecofence_core::TitleOrnament::Skin,
+                ),
+                skin_slots: std::cell::RefCell::new(std::collections::HashMap::new()),
                 floating: std::cell::Cell::new(false),
                 hover_peek: std::cell::Cell::new(state.config.settings.roll_up.hover_peek),
                 snapping: std::cell::Cell::new(state.config.settings.snapping.enabled),
@@ -2979,6 +3019,7 @@ impl App {
             name_box_due: None,
             desktop_had_cells: HashSet::new(),
             marquee_band: None,
+            pinned: pinned::PinnedPhotos::default(),
             marquee_work: Default::default(),
             marquee_draws_band: false,
             marquee_band_drawn: false,
@@ -3073,6 +3114,8 @@ impl App {
                 tracing::warn!(error = %e, "wallpaper registry watcher failed; polling only");
             }
         }
+        app.sync_pinned_photos();
+        app.apply_skin(false);
         app.sync_peek_hotkey();
         app.sync_windows_desktop_hotkey();
         app.sync_dialog_jump();
@@ -5041,6 +5084,23 @@ impl App {
                     };
                     t.show_info("PecoFence", &text, false);
                 }
+            }
+            Command::PinnedPhotoChanged(photo) => {
+                if let Some(slot) = self
+                    .state
+                    .config
+                    .pinned_photos
+                    .iter_mut()
+                    .find(|p| p.id == photo.id)
+                {
+                    *slot = photo;
+                    self.state.mark_dirty();
+                }
+            }
+            Command::PinnedPhotoRemoved(id) => {
+                self.state.config.pinned_photos.retain(|p| p.id != id);
+                self.state.mark_dirty();
+                self.sync_pinned_photos();
             }
             Command::OpenSettings => self.open_settings(),
             Command::OpenOptionsForFence(fence) => self.open_fence_options(fence),

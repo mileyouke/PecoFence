@@ -425,6 +425,70 @@ pub struct FenceStyle {
     /// The collapse chevron of the left tab column sits above the rows instead of under them
     /// (see [`TitleDeco::rail_chevron_box`]).
     pub rail_chevron_first: bool,
+    /// 皮肤边框粗细 in DIPs (0 = hairline only) and its colour.
+    pub border_width: f32,
+    pub border_color: Option<ColorF>,
+    /// 背景深浅 0..1 (0.5 neutral): a veil over the plate.
+    pub bg_depth: f32,
+}
+
+/// A skin pack's pictures for one fence, decoded once by the app and cached by key:
+/// the frame picture covering the plate and the title-row ornament.
+#[derive(Clone, Copy)]
+pub struct SkinDraw<'a> {
+    pub frame: Option<(&'a str, &'a crate::Image)>,
+    pub ornament: Option<(&'a str, &'a crate::Image)>,
+}
+
+/// Largest rect of the picture's own aspect ratio centred inside `shape`
+/// (贴纸式: whole pattern visible, no stretch, no crop).
+fn sticker_rect(shape: Rect, image_w: u32, image_h: u32) -> Rect {
+    let scale = (shape.width() / image_w.max(1) as f32).min(shape.height() / image_h.max(1) as f32);
+    let (w, h) = (image_w as f32 * scale, image_h as f32 * scale);
+    Rect::from_xywh(
+        shape.left + (shape.width() - w) / 2.0,
+        shape.top + (shape.height() - h) / 2.0,
+        w,
+        h,
+    )
+}
+
+/// Average colour of the picture's border pixels: the plate base under the sticker,
+/// matching the artwork so the frame reads as one surface.
+fn edge_average_color(image: &crate::Image, alpha: f32) -> ColorF {
+    let (w, h) = (image.width as usize, image.height as usize);
+    let (mut r, mut g, mut b, mut n) = (0u64, 0u64, 0u64, 0u64);
+    let mut add = |x: usize, y: usize| {
+        let i = (y * w + x) * 4;
+        if let Some(px) = image.bgra.get(i..i + 4) {
+            b += u64::from(px[0]);
+            g += u64::from(px[1]);
+            r += u64::from(px[2]);
+            n += 1;
+        }
+    };
+    let step = (w.max(h) / 64).max(1);
+    let mut x = 0;
+    while x < w {
+        add(x, 0);
+        add(x, h - 1);
+        x += step;
+    }
+    let mut y = 0;
+    while y < h {
+        add(0, y);
+        add(w - 1, y);
+        y += step;
+    }
+    if n == 0 {
+        return ColorF::new(1.0, 1.0, 1.0, alpha);
+    }
+    ColorF::new(
+        r as f32 / n as f32 / 255.0,
+        g as f32 / n as f32 / 255.0,
+        b as f32 / n as f32 / 255.0,
+        alpha,
+    )
 }
 
 /// Left tab column metrics (DIPs): the free strip above the first tab (a handle to drag the
@@ -454,6 +518,8 @@ pub struct TitleDeco {
     /// 锁定位置和大小: the lock glyph's slot before the chevron's box is kept free
     /// ([`TitleDeco::LOCK_W`]); an unlocked fence gives its title that room.
     pub locked: bool,
+    /// 标题栏小挂件: a picture slot before the folder glyph.
+    pub ornament: bool,
 }
 
 /// Lock (Segoe Fluent E72E): the glyph of a fence whose position and size are locked, shown
@@ -815,6 +881,9 @@ impl TitleDeco {
         if self.up_at_left() {
             x += Self::UP_W;
         }
+        if self.ornament {
+            x += Self::ICON_W;
+        }
         if self.folder_icon {
             x += Self::ICON_W;
         }
@@ -826,7 +895,8 @@ impl TitleDeco {
 
     /// Room the glyphs before a single title take (folder, then Task View).
     pub fn glyphs_w(&self) -> f32 {
-        (u8::from(self.folder_icon) + u8::from(self.desktop_icon)) as f32 * Self::ICON_W
+        (u8::from(self.ornament) + u8::from(self.folder_icon) + u8::from(self.desktop_icon)) as f32
+            * Self::ICON_W
     }
 }
 
@@ -1176,6 +1246,7 @@ fn draw_plate(
     hover: f32,
     style: FenceStyle,
     square_top: bool,
+    skin: Option<SkinDraw<'_>>,
 ) -> Result<()> {
     let px = Px::new(scale);
     let plate_top = outer.top;
@@ -1302,6 +1373,36 @@ fn draw_plate(
         }
     }
 
+    // 皮肤框面 (贴纸式, user-approved): the base colour fills the whole plate and the
+    // artwork sits on it at its original aspect ratio, never stretched or cropped.
+    // The base is the picture's own edge-average colour, so picture and plate read
+    // as one consistent surface (底色保持一致).
+    if let Some((key, image)) = skin.and_then(|s| s.frame)
+        && image.width > 0
+        && image.height > 0
+    {
+        let base = session.create_solid_brush(edge_average_color(image, plate_a))?;
+        session.fill_rounded_rect(&RoundedRect::uniform(shape, radius), &base);
+        let bitmap = bitmaps.get_or_upload(session, key, image)?;
+        session.draw_bitmap(
+            &bitmap,
+            &sticker_rect(shape, image.width, image.height),
+            plate_a,
+        );
+        // A light plate veil keeps icons and titles readable over busy artwork.
+        let veil = session.create_solid_brush(ColorF::new(1.0, 1.0, 1.0, 0.45 * plate_a))?;
+        session.fill_rounded_rect(&RoundedRect::uniform(shape, radius), &veil);
+    }
+    // 背景深浅: below 0.5 lightens, above darkens.
+    if style.bg_depth > 0.0 && (style.bg_depth - 0.5).abs() > 0.01 {
+        let (c, a) = if style.bg_depth > 0.5 {
+            (0.0, (style.bg_depth - 0.5) * 0.7)
+        } else {
+            (1.0, (0.5 - style.bg_depth) * 0.7)
+        };
+        let veil = session.create_solid_brush(ColorF::new(c, c, c, a * plate_a))?;
+        session.fill_rounded_rect(&RoundedRect::uniform(shape, radius), &veil);
+    }
     if opacity > 1.0 {
         let veil = session.create_solid_brush(with_alpha(theme.opacity_veil(opacity), plate_a))?;
         session.fill_rounded_rect(&RoundedRect::uniform(shape, radius), &veil);
@@ -1411,6 +1512,23 @@ fn draw_plate(
     } else {
         let stroke = session.create_solid_brush(with_alpha(theme.stroke, plate_a))?;
         session.draw_rounded_rect(&rim_rect, &stroke, px.hair());
+    }
+    // 皮肤边框: a wider ring inside the rim, in the pack's colour.
+    if style.border_width > 0.0 {
+        let w = (style.border_width * scale).round().max(1.0) / scale;
+        let inset = w / 2.0;
+        let ring = RoundedRect::uniform(
+            Rect::from_xywh(
+                shape.left + inset,
+                shape.top + inset,
+                (shape.width() - w).max(0.0),
+                (shape.height() - w).max(0.0),
+            ),
+            (radius - inset).max(0.0),
+        );
+        let color = style.border_color.unwrap_or(theme.stroke);
+        let brush = session.create_solid_brush(with_alpha(color, plate_a))?;
+        session.draw_rounded_rect(&ring, &brush, w);
     }
     Ok(())
 }
@@ -3212,6 +3330,7 @@ impl FenceChrome {
             search_glyph: false,
             desktop_icon,
             locked,
+            ornament: false,
         };
         let (x, _, _) = self.lone_title_place(title, None, tag, size, align, width, deco, reserve);
         glyph_up_square(x + 8.0, title_h)
@@ -3392,6 +3511,7 @@ impl FenceChrome {
         deco: TitleDeco,
         state: TitleState,
         style: FenceStyle,
+        skin: Option<SkinDraw<'_>>,
     ) -> Result<()> {
         session.clear(ColorF::TRANSPARENT);
         let px = Px::new(scale);
@@ -3437,6 +3557,7 @@ impl FenceChrome {
                 state.hover,
                 style,
                 state.edge_top && plate_top <= 0.0,
+                skin,
             )?;
         }
 
@@ -3905,6 +4026,20 @@ impl FenceChrome {
                 deco,
                 title_reserve,
             );
+            if deco.ornament
+                && let Some((key, image)) = skin.and_then(|s| s.ornament)
+                && image.width > 0
+                && image.height > 0
+            {
+                let bitmap = bitmaps.get_or_upload(session, key, image)?;
+                // Contain inside the slot: cover overflow spilled stripes over the title.
+                let side = 18.0;
+                let fit = (side / image.width as f32).min(side / image.height as f32);
+                let (w, h) = (image.width as f32 * fit, image.height as f32 * fit);
+                let dest = Rect::from_xywh(x + (20.0 - w) / 2.0, (title_h - h) / 2.0, w, h);
+                session.draw_bitmap(&bitmap, &dest, title_a);
+                x += TitleDeco::ICON_W;
+            }
             if deco.folder_icon {
                 // Folder glyph (E8B7) aligned with the title baseline. Inside a subfolder it is
                 // the up button (E74A), as in a folder tab; at the root it opens the folder in
@@ -8012,6 +8147,7 @@ mod tests {
             search_glyph: false,
             desktop_icon: true,
             locked: false,
+            ornament: false,
         };
         assert_eq!(both.title_x(), 16.0 + 2.0 * TitleDeco::ICON_W);
         let glyph = chrome.lone_desktop_box("2026", None, None, 1, Left, 300.0, both, 0.0, 36.0);
@@ -8258,6 +8394,7 @@ mod tests {
             search_glyph: false,
             desktop_icon: false,
             locked: false,
+            ornament: false,
         };
         assert_eq!(up.title_x(), 16.0 + TitleDeco::ICON_W);
         let left = chrome.lone_up_box("2026", None, 1, Left, 300.0, (false, false), 0.0, 36.0);
@@ -8299,6 +8436,7 @@ mod tests {
             search_glyph: false,
             desktop_icon: false,
             locked: false,
+            ornament: false,
         };
         assert!(hidden.up_at_left());
         assert_eq!(hidden.title_x(), 16.0 + TitleDeco::UP_W);

@@ -87,6 +87,47 @@ pub struct Config {
     /// PecoFence does not run, or the file moves to another PC (see [`crate::vdesk`]).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub virtual_desktops: Vec<crate::vdesk::DesktopRef>,
+    /// 桌面图钉照片: photos pinned to the desktop, independent of fences and themes.
+    /// Older versions ignore the field, so rolling back keeps fences and drops only pins.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub pinned_photos: Vec<PinnedPhoto>,
+}
+
+/// One 桌面图钉照片: a photo shown as white-bordered paper pinned at an angle.
+/// Static image, cached once; no animation. Position is in DIPs from the work-area origin.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct PinnedPhoto {
+    pub id: Uuid,
+    /// Image file the user picked (copied into the config folder on add).
+    pub path: std::path::PathBuf,
+    pub x: f32,
+    pub y: f32,
+    /// Paper width in DIPs; height follows the image aspect plus the white border.
+    pub width: f32,
+    /// Tilt in degrees, clamped to -30..=30 when edited.
+    #[serde(default)]
+    pub rotation: f32,
+}
+
+impl PinnedPhoto {
+    pub const WIDTH_MIN: f32 = 80.0;
+    pub const WIDTH_MAX: f32 = 800.0;
+    pub fn new(path: std::path::PathBuf, x: f32, y: f32) -> Self {
+        Self {
+            id: Uuid::new_v4(),
+            path,
+            x,
+            y,
+            width: 260.0,
+            rotation: -4.0,
+        }
+    }
+    pub fn clamp(&mut self) {
+        self.width = self.width.clamp(Self::WIDTH_MIN, Self::WIDTH_MAX);
+        self.rotation = self.rotation.clamp(-30.0, 30.0);
+    }
 }
 
 impl Default for Config {
@@ -106,6 +147,7 @@ impl Default for Config {
             plugins: Default::default(),
             search_history: Default::default(),
             virtual_desktops: Vec::new(),
+            pinned_photos: Vec::new(),
         }
     }
 }
@@ -237,6 +279,31 @@ pub struct Settings {
     /// While it loads, its `base` takes the place of `themeStyle`.
     #[serde(default)]
     pub custom_theme: Option<String>,
+    /// 皮肤主题 (小智桌面式美化): one of the built-in skin packs, or None.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skin_theme: Option<String>,
+    /// 整套 (wallpaper + frames) or 只换框 (frames only, keep the user's wallpaper).
+    #[serde(default)]
+    pub skin_mode: SkinMode,
+    /// 边框样式库: a frame style applied over the skin (e.g. "wavecat"), or None.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub border_style: Option<String>,
+    /// 边框粗细 in DIPs, 0 = the hairline rim only.
+    #[serde(default, deserialize_with = "border_width_in_range")]
+    pub border_width: f32,
+    /// 磨砂程度 override (blur sigma 0..60); None follows the theme.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub frost_blur: Option<f32>,
+    /// 背景深浅 0..1 (0.5 = as the theme made it).
+    #[serde(default = "default_bg_depth", deserialize_with = "bg_depth_in_range")]
+    pub bg_depth: f32,
+    /// 标题栏小挂件.
+    #[serde(default)]
+    pub title_ornament: TitleOrnament,
+    /// The user's own wallpaper, saved before a 整套 skin replaced it, so switching back
+    /// restores it. Cleared once restored.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub skin_wallpaper_backup: Option<SkinWallpaperBackup>,
     /// 字体 (feedback #208): the font family of the fence titles, tabs and item names. None
     /// keeps the theme file's fonts, else Windows' (Segoe UI Variable for titles, the desktop
     /// icon font for names). A family that is not installed is ignored.
@@ -562,6 +629,15 @@ impl PeekHotkey {
     }
 }
 
+fn default_bg_depth() -> f32 {
+    0.5
+}
+fn border_width_in_range<'de, D: serde::Deserializer<'de>>(d: D) -> Result<f32, D::Error> {
+    Ok(f32::deserialize(d)?.clamp(0.0, 8.0))
+}
+fn bg_depth_in_range<'de, D: serde::Deserializer<'de>>(d: D) -> Result<f32, D::Error> {
+    Ok(f32::deserialize(d)?.clamp(0.0, 1.0))
+}
 fn default_idle_opacity() -> f32 {
     1.0
 }
@@ -585,6 +661,14 @@ impl Default for Settings {
             idle_opacity: 1.0,
             theme_style: ThemeStyle::Fluent,
             custom_theme: None,
+            skin_theme: None,
+            skin_mode: SkinMode::FrameOnly,
+            border_style: None,
+            border_width: 0.0,
+            frost_blur: None,
+            bg_depth: 0.5,
+            title_ornament: TitleOrnament::Skin,
+            skin_wallpaper_backup: None,
             font: None,
             label_color: LabelColor::Auto,
             title_align: TitleAlign::Left,
@@ -675,6 +759,45 @@ pub enum ThemeStyle {
 /// Item name colour (「文字颜色」). Auto: each fence picks dark or light text from the
 /// wallpaper under it, in Liquid Glass and in Fluent (a Fluent fence starts from the colour
 /// mode's text and changes only where that would not read). The halo pairs with the text.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub enum SkinMode {
+    /// 只换框: keep the user's wallpaper.
+    #[default]
+    FrameOnly,
+    /// 整套: the skin's wallpaper too (the user's is backed up and restored).
+    Full,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub enum TitleOrnament {
+    None,
+    /// The skin pack's own ornament picture.
+    #[default]
+    Skin,
+}
+
+/// One monitor's wallpaper before a 整套 skin replaced it.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct SkinWallpaperBackup {
+    pub position: String,
+    pub background: [u8; 3],
+    pub monitors: Vec<SkinWallpaperMonitor>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
+#[serde(rename_all = "camelCase")]
+pub struct SkinWallpaperMonitor {
+    pub monitor_id: String,
+    pub path: Option<String>,
+}
+
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "schema", derive(schemars::JsonSchema))]
 #[serde(rename_all = "camelCase")]

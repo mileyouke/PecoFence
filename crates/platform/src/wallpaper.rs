@@ -683,6 +683,76 @@ pub fn query() -> Result<WallpaperSnapshot> {
     ExplorerObject::default().query()
 }
 
+/// Set each monitor's wallpaper (整套皮肤), position Fill. Requires COM on this thread.
+/// An empty path clears the picture (solid background). Monitor ids from a snapshot may
+/// be fallback device names (`\\.\DISPLAY1`) or disconnected outputs Explorer retains;
+/// SetWallpaper rejects both, so ids are re-enumerated from Explorer itself, outputs
+/// without a rectangle are skipped, and one failure never aborts the rest. If COM sets
+/// nothing, SystemParametersInfo is the fallback (single picture, all monitors).
+pub fn set_wallpapers(monitors: &[(String, Option<PathBuf>)], background: [u8; 3]) -> Result<()> {
+    let picture = monitors.iter().find_map(|(_, path)| path.clone());
+    let mut object = ExplorerObject::default();
+    let mut set = 0usize;
+    if let Ok(dw) = object.object() {
+        // SAFETY: COM calls on a live interface; wide strings outlive each call.
+        unsafe {
+            let count = dw.GetMonitorDevicePathCount().unwrap_or(0);
+            for i in 0..count {
+                let Ok(id) = dw.GetMonitorDevicePathAt(i) else {
+                    continue;
+                };
+                let id = take_string(id);
+                let id_w = to_wide(&id);
+                match dw.GetMonitorRECT(PCWSTR(id_w.as_ptr())) {
+                    Ok(rect) if rect.right > rect.left && rect.bottom > rect.top => {}
+                    _ => continue,
+                }
+                let wanted = monitors
+                    .iter()
+                    .find(|(mid, _)| *mid == id)
+                    .map(|(_, path)| path.clone())
+                    .unwrap_or_else(|| picture.clone());
+                let file = to_wide(wanted.as_deref().map_or("", |p| p.to_str().unwrap_or("")));
+                match dw
+                    .SetWallpaper(PCWSTR(id_w.as_ptr()), PCWSTR(file.as_ptr()))
+                    .ok()
+                {
+                    Ok(()) => set += 1,
+                    Err(error) => {
+                        tracing::warn!(%error, monitor = %id, "SetWallpaper failed")
+                    }
+                }
+            }
+            let _ = dw.SetPosition(DWPOS_FILL);
+            let color =
+                background[0] as u32 | (background[1] as u32) << 8 | (background[2] as u32) << 16;
+            let _ = dw.SetBackgroundColor(COLORREF(color));
+        }
+    }
+    if set == 0 {
+        // Fallback: the classic API, one picture for every monitor.
+        const SPI_SETDESKWALLPAPER: u32 = 20;
+        let file = to_wide(picture.as_deref().map_or("", |p| p.to_str().unwrap_or("")));
+        // SAFETY: wide string outlives the call.
+        let ok = unsafe {
+            SystemParametersInfoW(
+                SPI_SETDESKWALLPAPER,
+                0,
+                file.as_ptr() as *mut core::ffi::c_void,
+                3, // SPIF_UPDATEINIFILE | SPIF_SENDCHANGE
+            )
+        };
+        if ok.0 == 0 {
+            tracing::warn!("wallpaper: COM set nothing and SystemParametersInfo failed");
+            return Err(windows_core::Error::from_hresult(E_FAIL));
+        }
+        tracing::info!("wallpaper set via SystemParametersInfo fallback");
+    } else {
+        tracing::info!(monitors = set, "wallpaper set");
+    }
+    Ok(())
+}
+
 /// Explorer's wallpaper object (`IDesktopWallpaper`), kept by the thread that reads the
 /// wallpaper for all its reads. The object lives in Explorer, one for all programs, and for
 /// every new client object Explorer reads its pictures again while a flag from its start is set
