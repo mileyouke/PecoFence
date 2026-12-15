@@ -334,6 +334,9 @@ impl App {
             .and_then(border_pack)
             .or_else(|| settings.skin_theme.as_deref().and_then(skin_pack));
         let full = settings.skin_mode == pecofence_core::SkinMode::Full;
+        if let Some(pack) = &pack {
+            tracing::info!(skin = pack.name, full, "applying skin pack");
+        }
         let images = pack
             .as_ref()
             .and_then(|p| load_skin_images(&self.state, p))
