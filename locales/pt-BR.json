@@ -1215,5 +1215,11 @@
   "文件对话框意外关闭了，请再试一次。": "A caixa de diálogo de arquivos foi fechada inesperadamente. Tente novamente.",
   "无法打开属性。": "Não foi possível abrir as propriedades.",
   "早先的版本把一份布局存在了临时文件夹里：{0} 个栅栏，最后保存于 {1}。\n{2}\n要接着用吗？原来的文件夹保持原样。": "Uma versão anterior guardou um layout na pasta temporária. Grupos: {0}. Salvo pela última vez: {1}.\n{2}\nContinuar usando aqui? A pasta original fica como está.",
-  "文件操作没有完成，请检查文件。": "A operação com os arquivos não foi concluída. Verifique os arquivos."
+  "文件操作没有完成，请检查文件。": "A operação com os arquivos não foi concluída. Verifique os arquivos.",
+  "贴一张图钉照片…": "Fixar uma foto na área de trabalho…",
+  "向左转一点": "Inclinar um pouco para a esquerda",
+  "向右转一点": "Inclinar um pouco para a direita",
+  "摆正": "Endireitar",
+  "打开原图": "Abrir original",
+  "取下这张照片": "Retirar esta foto"
 }

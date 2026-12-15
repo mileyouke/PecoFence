@@ -1769,6 +1769,39 @@ pub fn set_cursor_where_it_is() -> bool {
     unsafe { SetCursorPos(at.x, at.y).as_bool() }
 }
 
+/// DPI of the monitor `hwnd` is on (96 = 100%).
+pub fn dpi_of(hwnd: HWND) -> u32 {
+    // SAFETY: valid HWND.
+    unsafe { GetDpiForWindow(hwnd) }
+}
+
+/// Outer rectangle of `hwnd` in screen pixels.
+pub fn window_rect_of(hwnd: HWND) -> RECT {
+    let mut rect = RECT::default();
+    // SAFETY: valid HWND, out-pointer to a local.
+    unsafe {
+        let _ = GetWindowRect(hwnd, &mut rect);
+    }
+    rect
+}
+
+/// Moves/resizes `hwnd` without activating or changing z-order.
+pub fn set_bounds(hwnd: HWND, x: i32, y: i32, width: i32, height: i32) -> Result<()> {
+    // SAFETY: valid HWND.
+    unsafe {
+        SetWindowPos(
+            hwnd,
+            None,
+            x,
+            y,
+            width,
+            height,
+            swp::NOACTIVATE | swp::NOOWNERZORDER | swp::NOZORDER,
+        )
+        .ok()
+    }
+}
+
 /// Screen-space cursor position.
 pub fn cursor_pos() -> POINT {
     let mut pt = POINT::default();
