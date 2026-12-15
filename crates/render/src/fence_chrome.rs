@@ -440,6 +440,57 @@ pub struct SkinDraw<'a> {
     pub ornament: Option<(&'a str, &'a crate::Image)>,
 }
 
+/// Largest rect of the picture's own aspect ratio centred inside `shape`
+/// (贴纸式: whole pattern visible, no stretch, no crop).
+fn sticker_rect(shape: Rect, image_w: u32, image_h: u32) -> Rect {
+    let scale = (shape.width() / image_w.max(1) as f32).min(shape.height() / image_h.max(1) as f32);
+    let (w, h) = (image_w as f32 * scale, image_h as f32 * scale);
+    Rect::from_xywh(
+        shape.left + (shape.width() - w) / 2.0,
+        shape.top + (shape.height() - h) / 2.0,
+        w,
+        h,
+    )
+}
+
+/// Average colour of the picture's border pixels: the plate base under the sticker,
+/// matching the artwork so the frame reads as one surface.
+fn edge_average_color(image: &crate::Image, alpha: f32) -> ColorF {
+    let (w, h) = (image.width as usize, image.height as usize);
+    let (mut r, mut g, mut b, mut n) = (0u64, 0u64, 0u64, 0u64);
+    let mut add = |x: usize, y: usize| {
+        let i = (y * w + x) * 4;
+        if let Some(px) = image.bgra.get(i..i + 4) {
+            b += u64::from(px[0]);
+            g += u64::from(px[1]);
+            r += u64::from(px[2]);
+            n += 1;
+        }
+    };
+    let step = (w.max(h) / 64).max(1);
+    let mut x = 0;
+    while x < w {
+        add(x, 0);
+        add(x, h - 1);
+        x += step;
+    }
+    let mut y = 0;
+    while y < h {
+        add(0, y);
+        add(w - 1, y);
+        y += step;
+    }
+    if n == 0 {
+        return ColorF::new(1.0, 1.0, 1.0, alpha);
+    }
+    ColorF::new(
+        r as f32 / n as f32 / 255.0,
+        g as f32 / n as f32 / 255.0,
+        b as f32 / n as f32 / 255.0,
+        alpha,
+    )
+}
+
 /// Left tab column metrics (DIPs): the free strip above the first tab (a handle to drag the
 /// fence by), each tab row's height, its inset from the window's left edge and from the
 /// divider, and the room under the last tab that holds the collapse chevron. Collapsed to the
@@ -1322,16 +1373,22 @@ fn draw_plate(
         }
     }
 
-    // 皮肤框面: the pack's frame picture fills the whole plate edge to edge (底色全部填满,
-    // as in the previews): contain-fit left letterbox bands so the artwork covered only
-    // part of the frame, and cover-fit cropped the pattern. Stretching the whole picture
-    // over the plate keeps every part of the pattern visible and fills the frame.
+    // 皮肤框面 (贴纸式, user-approved): the base colour fills the whole plate and the
+    // artwork sits on it at its original aspect ratio, never stretched or cropped.
+    // The base is the picture's own edge-average colour, so picture and plate read
+    // as one consistent surface (底色保持一致).
     if let Some((key, image)) = skin.and_then(|s| s.frame)
         && image.width > 0
         && image.height > 0
     {
+        let base = session.create_solid_brush(edge_average_color(image, plate_a))?;
+        session.fill_rounded_rect(&RoundedRect::uniform(shape, radius), &base);
         let bitmap = bitmaps.get_or_upload(session, key, image)?;
-        session.draw_bitmap(&bitmap, &shape, plate_a);
+        session.draw_bitmap(
+            &bitmap,
+            &sticker_rect(shape, image.width, image.height),
+            plate_a,
+        );
         // A light plate veil keeps icons and titles readable over busy artwork.
         let veil = session.create_solid_brush(ColorF::new(1.0, 1.0, 1.0, 0.45 * plate_a))?;
         session.fill_rounded_rect(&RoundedRect::uniform(shape, radius), &veil);

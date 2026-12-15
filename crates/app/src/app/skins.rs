@@ -312,7 +312,7 @@ pub(super) fn load_skin_images(state: &AppState, pack: &SkinPack) -> Option<Skin
         .frames
         .iter()
         .enumerate()
-        .filter_map(|(i, b)| decode(&format!("{}-frame{i}.jpg", pack.id), b, 900))
+        .filter_map(|(i, b)| decode(&format!("{}-frame{i}.jpg", pack.id), b, 1600))
         .collect();
     if frames.is_empty() {
         return None;
