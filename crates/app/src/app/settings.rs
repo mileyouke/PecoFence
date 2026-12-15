@@ -1848,6 +1848,9 @@ impl App {
             .behavior
             .backdrop
             .set(backdrop_mode_for(new.backdrop));
+        let skin_rearrange = new.skin_theme != old.skin_theme
+            || new.skin_mode != old.skin_mode
+            || new.border_style != old.border_style;
         let skin_changed = new.skin_theme != old.skin_theme
             || new.skin_mode != old.skin_mode
             || new.border_style != old.border_style
@@ -1922,7 +1925,9 @@ impl App {
             self.apply_icon_variant();
         }
         if skin_changed {
-            self.apply_skin();
+            // Theme/mode/border-style switch rearranges the fences to the preview
+            // composition; slider tweaks (width/frost/depth) must not move them.
+            self.apply_skin(skin_rearrange);
         }
         if visual_changed {
             self.refresh_visuals(true);

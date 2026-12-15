@@ -97,6 +97,9 @@ mod settings;
 mod shared_folder;
 mod skins;
 mod skins_assets_1;
+mod skins_assets_10;
+mod skins_assets_11;
+mod skins_assets_12;
 mod skins_assets_2;
 mod skins_assets_3;
 mod skins_assets_4;
@@ -3100,7 +3103,7 @@ impl App {
             }
         }
         app.sync_pinned_photos();
-        app.apply_skin();
+        app.apply_skin(false);
         app.sync_peek_hotkey();
         app.sync_windows_desktop_hotkey();
         app.sync_dialog_jump();
